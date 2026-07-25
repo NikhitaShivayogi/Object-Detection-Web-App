@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "C:\\Users\\nikhi\\OneDrive\\Desktop\\My Projects\\object_detection_project\\object_detection_project\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "2bbabd9465525781c1b2ffa053a3b66bc500884d236e5d1f486c17f550a36df9",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

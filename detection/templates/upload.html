@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Image Detection</title>
+    <style>
+        :root {
+            --bg: #111827;
+            --panel: #1f2937;
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --primary: #34d399;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, #0b1220, #111827 45%, #1e293b);
+            animation: backgroundShift 10s ease-in-out infinite alternate;
+        }
+        .card {
+            width: min(700px, 100%);
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: slideInScale 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.1), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        h1 {
+            margin-top: 0;
+            animation: fadeInUp 0.8s ease-out;
+            background: linear-gradient(135deg, var(--primary), var(--warn));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        p {
+            color: var(--muted);
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+        .error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            animation: shake 0.5s ease-in-out;
+        }
+        .success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #a7f3d0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            animation: bounceIn 0.6s ease-out;
+        }
+        .input {
+            width: 100%;
+            padding: 14px;
+            background: #111827;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .input:hover {
+            border-color: rgba(52, 211, 153, 0.5);
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+        }
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+            transform: scale(1.02);
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        button, a {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        button::before, a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        button:hover::before, a:hover::before {
+            left: 100%;
+        }
+        button {
+            background: var(--primary);
+            color: #062218;
+            min-width: 120px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 211, 153, 0.3);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .home-link {
+            background: var(--warn);
+            color: #1a1302;
+        }
+        .home-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 2px;
+            width: 0%;
+            animation: progressFill 2s ease-out forwards;
+        }
+
+        @keyframes slideInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes backgroundShift {
+            from {
+                background-position: 0% 50%;
+            }
+            to {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes progressFill {
+            to { width: 100%; }
+        }
+
+        /* Pulse animation for focus states */
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>Upload Image Detection</h1>
+        <p>Select an image, run YOLO detection, and view the annotated result.</p>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+            <div class="success">{{ success }}</div>
+        {% endif %}
+        <form id="uploadForm" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input class="input" type="file" name="image" accept="image/*" required id="imageInput">
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="actions">
+                <button type="submit" id="submitBtn">
+                    <span class="loading" id="loadingSpinner" style="display: none;"></span>
+                    Detect Objects
+                </button>
+                <a class="home-link" href="/">Back to Home</a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const imageInput = document.getElementById('imageInput');
+
+        form.addEventListener('submit', function(e) {
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span>Processing...';
+            progressContainer.style.display = 'block';
+            progressBar.style.animation = 'progressFill 2s ease-out forwards';
+
+            // Add click animation
+            submitBtn.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                submitBtn.style.transform = '';
+            }, 150);
+        });
+
+        // File input animation
+        imageInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                this.style.borderColor = 'var(--primary)';
+                this.style.boxShadow = '0 0 10px rgba(52, 211, 153, 0.3)';
+            } else {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+                this.style.boxShadow = 'none';
+            }
+        });
+
+        // Add hover effects to buttons
+        document.querySelectorAll('button, a').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            element.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

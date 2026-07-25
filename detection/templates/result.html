@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Result</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --text: #f8fafc;
+            --muted: #9ca3af;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --accent: #3b82f6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at 80% 0%, #1d4ed8 0%, #0f172a 45%);
+            padding: 20px;
+            animation: backgroundPulse 8s ease-in-out infinite alternate;
+        }
+        .wrap {
+            max-width: 1500px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        h1 {
+            margin: 0 0 16px;
+            animation: slideInFromLeft 0.6s ease-out;
+            background: linear-gradient(135deg, var(--accent), var(--ok));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 20px;
+            animation: staggerGrid 0.8s ease-out 0.3s both;
+        }
+        .panel {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: panelSlideIn 0.6s ease-out both;
+        }
+        .panel:nth-child(1) { animation-delay: 0.4s; }
+        .panel:nth-child(2) { animation-delay: 0.6s; }
+        .panel:nth-child(3) { animation-delay: 0.8s; }
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), 0 0 20px rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .panel h3 {
+            margin: 0 0 12px;
+            color: var(--accent);
+            font-size: 18px;
+            animation: fadeIn 0.8s ease-out 0.5s both;
+        }
+        img {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            min-height: 280px;
+            object-fit: cover;
+            transition: all 0.3s ease;
+            animation: imageZoom 0.8s ease-out both;
+        }
+        img:nth-child(1) { animation-delay: 0.7s; }
+        img:nth-child(2) { animation-delay: 0.9s; }
+        img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .objects {
+            margin: 0;
+            padding-left: 20px;
+            line-height: 1.8;
+            animation: listFadeIn 0.8s ease-out 1s both;
+        }
+        .objects li {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 6px;
+            border-left: 3px solid var(--accent);
+            transition: all 0.3s ease;
+            animation: listItemSlide 0.5s ease-out both;
+        }
+        .objects li:nth-child(1) { animation-delay: 1.1s; }
+        .objects li:nth-child(2) { animation-delay: 1.2s; }
+        .objects li:nth-child(3) { animation-delay: 1.3s; }
+        .objects li:nth-child(4) { animation-delay: 1.4s; }
+        .objects li:nth-child(5) { animation-delay: 1.5s; }
+        .objects li:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateX(5px);
+        }
+        .empty {
+            color: var(--muted);
+            font-style: italic;
+            animation: fadeIn 0.8s ease-out 1s both;
+        }
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.8s ease-out 1.2s both;
+        }
+        a {
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 12px 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        a:hover::before {
+            left: 100%;
+        }
+        .again {
+            background: var(--ok);
+            color: #03200e;
+        }
+        .again:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+        .home {
+            background: var(--warn);
+            color: #261a03;
+        }
+        .home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            img {
+                min-height: 220px;
+            }
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Skeleton loading for images */
+        .skeleton {
+            background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 10px;
+            min-height: 280px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes staggerGrid {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes panelSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes imageZoom {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes listFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes listItemSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes backgroundPulse {
+            from {
+                background-position: 80% 0%;
+            }
+            to {
+                background-position: 20% 0%;
+            }
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Confetti animation for successful detection */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--ok);
+            animation: confettiFall 3s ease-in-out forwards;
+        }
+        .confetti-piece:nth-child(2n) { background: var(--accent); }
+        .confetti-piece:nth-child(3n) { background: var(--warn); }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="confetti" id="confetti" style="display: none;"></div>
+    <main class="wrap">
+        <h1>Detection Result</h1>
+        <section class="grid">
+            <article class="panel">
+                <h3>Uploaded Image</h3>
+                <div class="skeleton" id="originalSkeleton"></div>
+                <img src="{{ uploaded_image_url }}" alt="Uploaded image" style="display: none;" onload="showImage(this, 'originalSkeleton')">
+            </article>
+            <article class="panel">
+                <h3>Annotated Output</h3>
+                <div class="skeleton" id="resultSkeleton"></div>
+                <img src="{{ result_image_url }}" alt="Detected image" style="display: none;" onload="showImage(this, 'resultSkeleton')">
+            </article>
+            <article class="panel">
+                <h3>Detected Objects</h3>
+                {% if objects %}
+                    <ul class="objects">
+                        {% for obj in objects %}
+                            <li>{{ obj }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty">No objects detected.</p>
+                {% endif %}
+            </article>
+        </section>
+        <div class="actions">
+            <a class="again" href="/upload/">Upload Another</a>
+            <a class="again" href="{{ result_image_url }}" download>Download Detected Image</a>
+            <a class="home" href="/">Back to Home</a>
+        </div>
+    </main>
+
+    <script>
+        // Show image after loading with animation
+        function showImage(img, skeletonId) {
+            const skeleton = document.getElementById(skeletonId);
+            skeleton.style.display = 'none';
+            img.style.display = 'block';
+            img.style.animation = 'imageZoom 0.6s ease-out';
+        }
+
+        // Create confetti animation
+        function createConfetti() {
+            const confettiContainer = document.getElementById('confetti');
+            confettiContainer.style.display = 'block';
+
+            for (let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.animationDelay = Math.random() * 3 + 's';
+                confettiContainer.appendChild(piece);
+
+                // Remove piece after animation
+                setTimeout(() => {
+                    piece.remove();
+                }, 3000);
+            }
+
+            // Hide confetti container after animation
+            setTimeout(() => {
+                confettiContainer.style.display = 'none';
+            }, 3000);
+        }
+
+        // Trigger confetti on page load if objects were detected
+        window.addEventListener('load', function() {
+            {% if objects %}
+                setTimeout(createConfetti, 1000);
+            {% endif %}
+
+            // Add hover effects
+            document.querySelectorAll('.panel').forEach(panel => {
+                panel.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px) scale(1.01)';
+                });
+                panel.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Add click animations to buttons
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
